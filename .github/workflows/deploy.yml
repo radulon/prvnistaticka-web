@@ -15,12 +15,12 @@ jobs:
 
     steps:
       - name: Stažení zdrojového kódu
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Nastavení Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Instalace balíčků a sestavení webu (Astro)
         working-directory: ./web
