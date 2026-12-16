@@ -1,0 +1,1500 @@
+---
+import { getSiteData, urlFor } from '../lib/sanity'
+import BrandLogo from '../components/BrandLogo.astro'
+import { getSiteData, urlFor } from '../lib/sanity'
+
+const data = await getSiteData()
+const settings = data.settings || {}
+
+const categoryLabels: Record<string, string> = {
+  'obytne': 'Obytné stavby',
+  'obcanske': 'Občanské stavby',
+  'obchodni-prumyslove': 'Obchodní a průmyslové stavby',
+  'rekonstrukce-pamatky': 'Rekonstrukce a památky',
+  'ostatni': 'Ostatní',
+}
+
+const statusLabels: Record<string, string> = {
+  'completed': 'Dokončeno',
+  'in-progress': 'V realizaci',
+  'design': 'Projekt / Studie',
+}
+
+// Připravení projektů se vygenerovanými URL obrázků pro frontend i modální okno
+const projects = (data.projects || []).map((p: any) => ({
+  ...p,
+  categoryLabel: categoryLabels[p.category] || p.category || 'Projekt',
+  statusLabel: statusLabels[p.status] || 'Dokončeno',
+  mainImageUrl: p.mainImage
+    ? urlFor(p.mainImage).width(1400).auto('format').quality(85).url()
+    : 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1400&q=80',
+  mainImageCaption: p.mainImage?.caption || '',
+  galleryUrls: (p.gallery || []).map((img: any) => ({
+    url: urlFor(img).width(1400).auto('format').quality(85).url(),
+    caption: img.caption || '',
+  })),
+  drawingUrls: (p.drawings || []).map((img: any) => ({
+    url: urlFor(img).width(1400).auto('format').quality(90).url(),
+    caption: img.caption || 'Konstrukční schéma / výkres',
+  })),
+}))
+
+const heroImageUrl = settings.heroImage
+  ? urlFor(settings.heroImage).width(1920).auto('format').quality(85).url()
+  : 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=85'
+
+const officePhotoUrl = settings.officePhoto
+  ? urlFor(settings.officePhoto).width(1200).auto('format').quality(85).url()
+  : null
+
+const partners = data.partners?.length
+  ? data.partners
+  : [
+      {
+        order: 1,
+        title: 'Architektonické ateliéry',
+        whenToEngage: 'Od prvotních objemových studií a návrhu nosného konceptu po autorský dozor.',
+        deliverables: 'Konstrukční koncepty, DUSP, DPS, koordinace v 3D/BIM.',
+      },
+      {
+        order: 2,
+        title: 'Generální projektanti',
+        whenToEngage: 'Komplexní zajištění profese statika a dynamika staveb v návaznosti na ostatní profese.',
+        deliverables: 'Statické výpočty, výkresy tvaru a výztuže, dokladová část.',
+      },
+      {
+        order: 3,
+        title: 'Stavební firmy',
+        whenToEngage: 'Optimalizace konstrukčních řešení, výrobní dokumentace a technická podpora při realizaci.',
+        deliverables: 'Výrobní dokumentace výztuže, dílenské detaily, technologické postupy.',
+      },
+      {
+        order: 4,
+        title: 'Developeři a investoři',
+        whenToEngage: 'Posouzení proveditelnosti, ekonomická optimalizace nosných konstrukcí a technické due diligence.',
+        deliverables: 'Technicko-ekonomické studie, posudky stávajících objektů.',
+      },
+    ]
+
+const services = data.services || []
+const leaders = data.leaders?.length
+  ? data.leaders
+  : [
+      {
+        fullName: 'Ing. Pavel Přikryl',
+        authorization: 'Autorizovaný inženýr ČKAIT — statika a dynamika staveb',
+        specialization: 'Jednatel společnosti. Komplexní statické řešení pozemních staveb, monolitické a prefabrikované konstrukce, koordinace velkých projektů.',
+        email: 'prikryl@prvnistaticka.cz',
+        phone: '+420 603 000 000',
+      },
+      {
+        fullName: 'Ing. Radek Šťastný, Ph.D.',
+        authorization: 'Autorizovaný inženýr ČKAIT — statika a dynamika staveb',
+        specialization: 'Jednatel společnosti. Rekonstrukce a památkově chráněné objekty, železobetonové, zděné a dřevěné konstrukce, dynamika staveb.',
+        email: 'stastny@prvnistaticka.cz',
+        phone: '+420 603 000 000',
+      },
+    ]
+
+const jobs = data.jobs || []
+const careerReasons = settings.careerReasons?.length
+  ? settings.careerReasons
+  : [
+      'Práce na rozsáhlých bytových, občanských i památkově chráněných stavbách od studie po realizaci.',
+      'Přímá spolupráce se zkušenými autorizovanými statiky a předními architektonickými ateliéry.',
+      'Moderní 3D a BIM prostředí (SCIA Engineer, Allplan, IDEA StatiCa, FINE) bez zbytečné byrokracie.',
+    ]
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{settings.companyName || 'První statická s.r.o.'} — Statika a dynamika staveb</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="Statická projekční kancelář se sídlem v Praze. Od roku 2007 více než 2 300 dokončených projektů pozemních, průmyslových a památkově chráněných staveb."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Navigace -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <BrandLogo href="#uvod" />
+
+        <nav class="main-nav" aria-label="Hlavní navigace">
+          <a href="#projekty">Projekty</a>
+          <a href="#sluzby">Služby</a>
+          <a href="#o-kancelari">O kanceláři</a>
+          <a href="#kariera">Kariéra</a>
+          <a href="#kontakt">Kontakt</a>
+        </nav>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Otevřít menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main id="uvod">
+      <!-- Úvodní Hero sekce -->
+      <section class="hero">
+        <div class="hero-media">
+          <img src={heroImageUrl} alt="Nosná železobetonová konstrukce" />
+          <div class="hero-overlay"></div>
+        </div>
+        <div class="container hero-content">
+          <div class="hero-copy">
+            <span class="eyebrow">STATIKA A DYNAMIKA STAVEB • PRAHA</span>
+            <h1>{settings.heroHeadline?.cs || 'Statické řešení staveb. Od prvního konceptu po realizaci.'}</h1>
+            <div class="accent-bar"></div>
+            <p class="hero-lead">
+              {settings.heroSubtitle?.cs ||
+                'Statická projekční kancelář se sídlem v Praze. Od roku 2007 více než 2 300 dokončených projektů pozemních, komerčních a památkově chráněných staveb.'}
+            </p>
+            <a href="#projekty" class="inline-cta">Objevte naše projekty <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Metrická lišta -->
+      <section class="metrics-bar" aria-label="Klíčové údaje kanceláře">
+        <div class="container metrics-grid">
+          <div class="metric-item">
+            <span class="metric-value">{settings.foundedYear || '2007'}</span>
+            <span class="metric-label">Založení kanceláře v Praze</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value">{settings.completedProjectsCount || '2 300+'}</span>
+            <span class="metric-label">Dokončených projektů v ČR i zahraničí</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value">{settings.workflowMetric || '3D / BIM'}</span>
+            <span class="metric-label">SCIA Engineer • Allplan • IDEA StatiCa • FINE</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 01 / Projekty -->
+      <section id="projekty" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-num">01 / PROJEKTY</span>
+              <h2>Vybrané reference</h2>
+            </div>
+            <p class="section-intro">
+              Reprezentativní výběr realizací napříč bytovou, občanskou, průmyslovou výstavbou a náročnými rekonstrukcemi památek.
+            </p>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Filtrování projektů podle účelu">
+            <button class="filter-btn active" data-filter="all">Vše ({projects.length})</button>
+            <button class="filter-btn" data-filter="obytne">Obytné</button>
+            <button class="filter-btn" data-filter="obcanske">Občanské</button>
+            <button class="filter-btn" data-filter="obchodni-prumyslove">Obchodní a průmyslové</button>
+            <button class="filter-btn" data-filter="rekonstrukce-pamatky">Rekonstrukce a památky</button>
+            <button class="filter-btn" data-filter="ostatni">Ostatní</button>
+          </div>
+
+          {projects.length === 0 ? (
+            <div class="empty-notice">
+              Zatím nebyly publikovány žádné projekty. Přidejte je v administraci Sanity a klikněte na tlačítko <strong>Publish</strong>.
+            </div>
+          ) : (
+            <div class="projects-grid" id="projectsGrid">
+              {projects.map((project: any, idx: number) => (
+                <article class="project-card" data-category={project.category} data-index={idx}>
+                  <div class="project-thumb">
+                    <img src={project.mainImageUrl} alt={project.title} loading="lazy" />
+                  </div>
+                  <div class="project-meta">
+                    <span class="mono-tag">{project.categoryLabel}</span>
+                    <span class="mono-tag">{project.location} • {project.year}</span>
+                  </div>
+                  <h3>{project.title}</h3>
+                  {project.structuralSystem && <p class="project-system">{project.structuralSystem}</p>}
+                  <span class="card-link">Technická vizitka →</span>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <!-- 02 / Služby a B2B spolupráce -->
+      <section id="sluzby" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-num">02 / SLUŽBY A SPOLUPRÁCE</span>
+              <h2>Technický partner pro celý životní cyklus stavby</h2>
+            </div>
+            <p class="section-intro">
+              Spolupracujeme s architektonickými ateliéry, generálními projektanty, stavebními firmami i developery.
+            </p>
+          </div>
+
+          <div class="partners-grid">
+            {partners.map((partner: any) => (
+              <div class="partner-card">
+                <span class="mono-tag">0{partner.order} / PARTNER</span>
+                <h3>{partner.title}</h3>
+                <p>{partner.whenToEngage}</p>
+                {partner.deliverables && <p class="partner-out"><strong>Výstupy:</strong> {partner.deliverables}</p>}
+              </div>
+            ))}
+          </div>
+
+          {services.length > 0 && (
+            <div class="accordion-list">
+              {services.map((service: any) => (
+                <details class="accordion-item">
+                  <summary>
+                    <span class="acc-num">{service.number}</span>
+                    <span class="acc-title">{service.title}</span>
+                    {service.targetAudience && <span class="acc-tag">{service.targetAudience}</span>}
+                    <span class="acc-plus">+</span>
+                  </summary>
+                  <div class="accordion-body">
+                    <p>{service.description}</p>
+                    {service.outputs && (
+                      <p class="service-outputs"><strong>Dokumentace a výstupy:</strong> {service.outputs}</p>
+                    )}
+                  </div>
+                </details>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <!-- 03 / O kanceláři -->
+      <section id="o-kancelari" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-num">03 / O KANCELÁŘI</span>
+              <h2>Odbornost založená na inženýrské praxi</h2>
+            </div>
+          </div>
+
+          <div class="about-grid">
+            <div class="about-copy">
+              <p class="lead-p">
+                {settings.aboutLead?.cs ||
+                  'Společnost První statická s.r.o. působí na trhu od roku 2007. Specializujeme se na statiku a dynamiku pozemních, průmyslových a památkově chráněných staveb.'}
+              </p>
+              <p>
+                {settings.aboutBody?.cs ||
+                  'Navrhujeme železobetonové monolitické i prefabrikované konstrukce, zděné, ocelové a dřevěné nosné systémy. Pracujeme v plném 3D a BIM prostředí s využitím softwaru SCIA Engineer, Allplan, IDEA StatiCa a FINE v souladu s evropskými normami ČSN EN.'}
+              </p>
+              {settings.externalSpecialists?.cs && (
+                <p class="specialists-note">{settings.externalSpecialists.cs}</p>
+              )}
+            </div>
+
+            <div class="editorial-quote-box">
+              <span class="quote-eyebrow">PRVNÍ STATICKÁ S.R.O.</span>
+              <blockquote>„{settings.editorialQuote?.cs || 'Zkušenosti, které dávají konstrukcím jistotu.'}“</blockquote>
+              <span class="quote-foot">Autorizovaní inženýři ČKAIT • Praha 4</span>
+            </div>
+          </div>
+
+          {officePhotoUrl && (
+            <div class="office-banner">
+              <img src={officePhotoUrl} alt="Tým a kancelář První statická s.r.o." loading="lazy" />
+            </div>
+          )}
+
+          <div class="leaders-grid">
+            {leaders.map((leader: any) => (
+              <div class="leader-card">
+                <span class="mono-tag">{leader.authorization}</span>
+                <h3>{leader.fullName}</h3>
+                {leader.specialization && <p>{leader.specialization}</p>}
+                <div class="leader-links">
+                  {leader.email && <a href={`mailto:${leader.email}`}>{leader.email}</a>}
+                  {leader.phone && <a href={`tel:${leader.phone.replace(/\s+/g, '')}`}>{leader.phone}</a>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 / Kariéra -->
+      <section id="kariera" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-num">04 / KARIÉRA</span>
+              <h2>Rozšiřujeme tým v Praze 4</h2>
+            </div>
+            <p class="section-intro">
+              Hledáme kolegy se zájmem o poctivou konstrukční práci, moderní 3D výpočty a spolupráci na významných stavbách.
+            </p>
+          </div>
+
+          <ul class="career-reasons">
+            {careerReasons.map((reason: string) => (
+              <li>{reason}</li>
+            ))}
+          </ul>
+
+          {jobs.length > 0 && (
+            <div class="accordion-list">
+              {jobs.map((job: any) => (
+                <details class="accordion-item">
+                  <summary>
+                    <span class="acc-num">{job.number}</span>
+                    <span class="acc-title">{job.title}</span>
+                    {job.employmentType && <span class="acc-tag">{job.employmentType}</span>}
+                    <span class="acc-plus">+</span>
+                  </summary>
+                  <div class="accordion-body">
+                    {job.summary && <p>{job.summary}</p>}
+                    <div class="job-cols">
+                      {job.responsibilities?.length > 0 && (
+                        <div>
+                          <h4>Náplň práce</h4>
+                          <ul>
+                            {job.responsibilities.map((item: string) => <li>{item}</li>)}
+                          </ul>
+                        </div>
+                      )}
+                      {job.requirements?.length > 0 && (
+                        <div>
+                          <h4>Co očekáváme</h4>
+                          <ul>
+                            {job.requirements.map((item: string) => <li>{item}</li>)}
+                          </ul>
+                        </div>
+                      )}
+                      {job.offer?.length > 0 && (
+                        <div>
+                          <h4>Co nabízíme</h4>
+                          <ul>
+                            {job.offer.map((item: string) => <li>{item}</li>)}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                    <p class="job-apply">
+                      Zaujala vás tato pozice? Pošlete nám krátké představení na{' '}
+                      <a
+                        href={`mailto:${job.applicationEmail || 'info@prvnistaticka.cz'}?subject=${encodeURIComponent(
+                          job.emailSubject || `Kariéra — ${job.title}`
+                        )}`}
+                      >
+                        {job.applicationEmail || 'info@prvnistaticka.cz'}
+                      </a>
+                      .
+                    </p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          )}
+
+          <p class="spontaneous-note">
+            {settings.spontaneousApplicationText?.cs ||
+              'Nenašli jste právě vypsanou roli přesně pro vás? Ozvěte se nám napřímo na info@prvnistaticka.cz — rádi se potkáme nad vaším portfoliem.'}
+          </p>
+        </div>
+      </section>
+
+      <!-- 05 / Kontakt -->
+      <section id="kontakt" class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-num">05 / KONTAKT</span>
+              <h2>Přímé spojení na kancelář</h2>
+            </div>
+          </div>
+
+          <div class="contact-grid">
+            <div class="contact-block">
+              <span class="mono-tag">SÍDLO KANCELÁŘE</span>
+              <h3>{settings.companyName || 'První statická s.r.o.'}</h3>
+              <p>
+                {settings.street || 'Boleslavova 27/36'}<br />
+                {settings.cityZip || '140 00 Praha 4 – Nusle'}
+              </p>
+              {settings.mapUrl && (
+                <a href={settings.mapUrl} target="_blank" rel="noopener noreferrer" class="inline-cta">
+                  Zobrazit na mapě →
+                </a>
+              )}
+            </div>
+
+            <div class="contact-block">
+              <span class="mono-tag">PŘÍMÉ KONTAKTY</span>
+              <p>
+                <strong>E-mail:</strong>{' '}
+                <a href={`mailto:${settings.generalEmail || 'info@prvnistaticka.cz'}`}>
+                  {settings.generalEmail || 'info@prvnistaticka.cz'}
+                </a>
+              </p>
+              {settings.generalPhone && (
+                <p>
+                  <strong>Telefon:</strong>{' '}
+                  <a href={`tel:${settings.generalPhone.replace(/\s+/g, '')}`}>{settings.generalPhone}</a>
+                </p>
+              )}
+              {leaders.map((l: any) => (
+                <p class="contact-person">
+                  {l.fullName}: <a href={`mailto:${l.email}`}>{l.email}</a>
+                </p>
+              ))}
+            </div>
+
+            <div class="contact-block">
+              <span class="mono-tag">FAKTURAČNÍ A REGISTRAČNÍ ÚDAJE</span>
+              <p>
+                <strong>IČO:</strong> {settings.ico || '27904164'}<br />
+                <strong>DIČ:</strong> {settings.dic || 'CZ27904164'}
+                {settings.dataBoxId && (
+                  <>
+                    <br />
+                    <strong>Datová schránka:</strong> {settings.dataBoxId}
+                  </>
+                )}
+              </p>
+              <p class="small-muted">
+                {settings.courtRegistration || 'Městský soud v Praze, oddíl C, vložka 126541'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Patička -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <BrandLogo inverse />
+
+        <nav class="footer-nav" aria-label="Patička">
+          <a href="#projekty">Projekty</a>
+          <a href="#sluzby">Služby</a>
+          <a href="#o-kancelari">O kanceláři</a>
+          <a href="#kariera">Kariéra</a>
+          <a href="#kontakt">Kontakt</a>
+        </nav>
+
+        <p class="copyright">© {new Date().getFullYear()} {settings.companyName || 'První statická s.r.o.'}</p>
+      </div>
+    </footer>
+
+    <!-- Modální okno Technická vizitka projektu -->
+    <dialog id="projectModal" class="project-modal">
+      <div class="modal-inner">
+        <div class="modal-top">
+          <span class="mono-tag" id="modalCategory">KATEGORIE</span>
+          <button id="closeModalBtn" class="close-modal" aria-label="Zavřít detail">✕</button>
+        </div>
+        <h2 id="modalTitle">Název stavby</h2>
+        <p class="modal-sub" id="modalMeta">Lokalita • Rok</p>
+
+        <div class="modal-tabs" id="modalMediaTabs"></div>
+        <div class="modal-stage">
+          <img id="modalMainImg" src="" alt="" />
+          <p id="modalImgCaption" class="img-caption"></p>
+        </div>
+
+        <div class="modal-grid">
+          <div class="tech-card">
+            <h3>Technické parametry</h3>
+            <dl id="modalSpecs"></dl>
+          </div>
+          <div class="tech-desc" id="modalNarrative"></div>
+        </div>
+
+        <div id="modalRelated" class="modal-related"></div>
+      </div>
+    </dialog>
+
+    <script type="application/json" id="projects-json" set:html={JSON.stringify(projects)} />
+
+    <script>
+      const projects = JSON.parse(document.getElementById('projects-json')?.textContent || '[]')
+
+      // Mobilní menu
+      const menuBtn = document.getElementById('mobileMenuBtn')
+      const nav = document.querySelector('.main-nav')
+      menuBtn?.addEventListener('click', () => {
+        const open = nav?.classList.toggle('open')
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false')
+      })
+
+      // Filtrování projektů
+      const filterBtns = document.querySelectorAll('.filter-btn')
+      const cards = document.querySelectorAll('.project-card')
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach((b) => b.classList.remove('active'))
+          btn.classList.add('active')
+          const filter = btn.getAttribute('data-filter')
+          cards.forEach((card) => {
+            const cat = card.getAttribute('data-category')
+            ;(card as HTMLElement).style.display = filter === 'all' || cat === filter ? '' : 'none'
+          })
+        })
+      })
+
+      // Modální okno reference
+      const modal = document.getElementById('projectModal') as HTMLDialogElement | null
+      const closeModalBtn = document.getElementById('closeModalBtn')
+
+      function openProject(idx: number) {
+        const p = projects[idx]
+        if (!p || !modal) return
+
+        document.getElementById('modalCategory')!.textContent = `${p.categoryLabel.toUpperCase()} • ${p.statusLabel.toUpperCase()}`
+        document.getElementById('modalTitle')!.textContent = p.title || ''
+        document.getElementById('modalMeta')!.textContent = `${p.location || ''} • ${p.year || ''}`
+
+        const allMedia = [
+          { label: 'Hlavní pohled', url: p.mainImageUrl, caption: p.mainImageCaption },
+          ...(p.galleryUrls || []).map((g: any, i: number) => ({
+            label: `Foto ${i + 2}`,
+            url: g.url,
+            caption: g.caption,
+          })),
+          ...(p.drawingUrls || []).map((d: any, i: number) => ({
+            label: `Výkres / schéma ${i + 1}`,
+            url: d.url,
+            caption: d.caption,
+          })),
+        ]
+
+        const mainImg = document.getElementById('modalMainImg') as HTMLImageElement
+        const captionEl = document.getElementById('modalImgCaption')!
+        const tabsEl = document.getElementById('modalMediaTabs')!
+
+        function setMedia(m: any) {
+          mainImg.src = m.url
+          mainImg.alt = p.title || ''
+          captionEl.textContent = m.caption || ''
+        }
+
+        setMedia(allMedia[0])
+        tabsEl.innerHTML = ''
+        if (allMedia.length > 1) {
+          allMedia.forEach((m, i) => {
+            const b = document.createElement('button')
+            b.className = `media-tab ${i === 0 ? 'active' : ''}`
+            b.textContent = m.label
+            b.addEventListener('click', () => {
+              tabsEl.querySelectorAll('.media-tab').forEach((t) => t.classList.remove('active'))
+              b.classList.add('active')
+              setMedia(m)
+            })
+            tabsEl.appendChild(b)
+          })
+        }
+
+        const specs: [string, string][] = []
+        if (p.structuralSystem) specs.push(['Konstrukční systém', p.structuralSystem])
+        if (p.architect) specs.push(['Architekt / GP', p.architect])
+        if (p.investor) specs.push(['Investor', p.investor])
+        if (p.documentationStage) specs.push(['Stupeň dokumentace', p.documentationStage])
+        if (p.software?.length) specs.push(['Software (3D / BIM)', p.software.join(', ')])
+        if (p.standards) specs.push(['Normy', p.standards])
+
+        const specsEl = document.getElementById('modalSpecs')!
+        specsEl.innerHTML = specs
+          .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
+          .join('')
+
+        const narrativeEl = document.getElementById('modalNarrative')!
+        const blocks: string[] = []
+        if (p.ourRole) blocks.push(`<h4>Naše role a rozsah účasti</h4><p>${p.ourRole}</p>`)
+        if (p.assignment) blocks.push(`<h4>Zadání a kontext stavby</h4><p>${p.assignment}</p>`)
+        if (p.solution) blocks.push(`<h4>Konstrukční a statické řešení</h4><p>${p.solution}</p>`)
+        if (p.challenge) blocks.push(`<h4>Technická výzva projektu</h4><p>${p.challenge}</p>`)
+        narrativeEl.innerHTML = blocks.join('')
+
+        const relatedEl = document.getElementById('modalRelated')!
+        if (p.relatedProjects?.length) {
+          relatedEl.innerHTML =
+            `<h4>Související projekty</h4><div class="related-row">` +
+            p.relatedProjects
+              .map(
+                (rel: any) =>
+                  `<button class="related-chip" data-rel-id="${rel._id}">${rel.title} (${rel.location}, ${rel.year}) →</button>`
+              )
+              .join('') +
+            `</div>`
+          relatedEl.querySelectorAll('.related-chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+              const targetIdx = projects.findIndex((item: any) => item._id === chip.getAttribute('data-rel-id'))
+              if (targetIdx >= 0) openProject(targetIdx)
+            })
+          })
+        } else {
+          relatedEl.innerHTML = ''
+        }
+
+        modal.showModal()
+      }
+
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.getAttribute('data-index'))
+          openProject(idx)
+        })
+      })
+
+      closeModalBtn?.addEventListener('click', () => modal?.close())
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) modal.close()
+      })
+    </script>
+
+    <style>
+      :root {
+        --ink: #0e1726;
+        --muted: #526071;
+        --line: #e2e6ec;
+        --surface: #ffffff;
+        --surface-alt: #f7f8fa;
+        --accent: #f5b800;
+        --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        color: var(--ink);
+        background: var(--surface);
+        font-family: var(--sans);
+        line-height: 1.6;
+      }
+
+      .container {
+        width: min(1240px, 92vw);
+        margin: 0 auto;
+      }
+
+      /* Hlavička a logo 1S */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 76px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+        color: var(--ink);
+      }
+
+      .brand-mark {
+        width: 44px;
+        height: 36px;
+        transform-origin: center;
+      }
+
+      .brand:hover .brand-mark {
+        animation: logoWiggle 0.6s ease-in-out;
+      }
+
+      @keyframes logoWiggle {
+        0% { transform: rotate(0deg); }
+        25% { transform: rotate(-10deg); }
+        55% { transform: rotate(9deg); }
+        80% { transform: rotate(-4deg); }
+        100% { transform: rotate(0deg); }
+      }
+
+      .brand-divider {
+        width: 1.5px;
+        height: 34px;
+        background: currentColor;
+      }
+
+      .brand-name {
+        font-weight: 700;
+        font-size: 0.92rem;
+        line-height: 1.1;
+        letter-spacing: 0.03em;
+      }
+
+      .brand-name small {
+        font-weight: 500;
+        font-size: 0.78rem;
+        text-transform: lowercase;
+      }
+
+      .main-nav {
+        display: flex;
+        gap: 32px;
+      }
+
+      .main-nav a {
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 0.92rem;
+        font-weight: 500;
+        transition: opacity 0.2s;
+      }
+
+      .main-nav a:hover {
+        opacity: 0.65;
+      }
+
+      .mobile-menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 8px;
+      }
+
+      .mobile-menu-btn span {
+        display: block;
+        width: 24px;
+        height: 2px;
+        background: var(--ink);
+        margin: 5px 0;
+      }
+
+      /* Hero sekce */
+      .hero {
+        position: relative;
+        min-height: 540px;
+        display: flex;
+        align-items: center;
+        background: var(--ink);
+        color: #ffffff;
+        overflow: hidden;
+      }
+
+      .hero-media {
+        position: absolute;
+        inset: 0;
+      }
+
+      .hero-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(14, 23, 38, 0.9) 0%, rgba(14, 23, 38, 0.62) 55%, rgba(14, 23, 38, 0.28) 100%);
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        padding: 72px 0;
+      }
+
+      .hero-copy {
+        max-width: 660px;
+      }
+
+      .eyebrow {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        letter-spacing: 0.1em;
+        color: #cbd5e1;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+        font-weight: 600;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        margin-top: 14px;
+      }
+
+      .accent-bar {
+        width: 56px;
+        height: 4px;
+        background: var(--accent);
+        margin: 22px 0;
+      }
+
+      .hero-lead {
+        font-size: 1.06rem;
+        color: #e2e8f0;
+        max-width: 560px;
+        margin-bottom: 26px;
+      }
+
+      .inline-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: inherit;
+        text-decoration: none;
+        font-weight: 500;
+        border-bottom: 1.5px solid var(--accent);
+        padding-bottom: 4px;
+      }
+
+      /* Metrická lišta */
+      .metrics-bar {
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .metric-item {
+        padding: 28px 24px;
+        border-right: 1px solid var(--line);
+      }
+
+      .metric-item:first-child {
+        padding-left: 0;
+      }
+
+      .metric-item:last-child {
+        border-right: none;
+      }
+
+      .metric-value {
+        display: block;
+        font-size: 1.9rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .metric-label {
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      /* Sekce */
+      .section {
+        padding: 84px 0;
+      }
+
+      .section-alt {
+        background: var(--surface-alt);
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 32px;
+        margin-bottom: 44px;
+      }
+
+      .section-num,
+      .mono-tag {
+        font-family: var(--mono);
+        font-size: 0.76rem;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+
+      .section h2 {
+        font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-top: 6px;
+      }
+
+      .section-intro {
+        max-width: 440px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      /* Projekty */
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 36px;
+      }
+
+      .filter-btn {
+        background: none;
+        border: 1px solid var(--line);
+        padding: 8px 16px;
+        font-family: var(--sans);
+        font-size: 0.86rem;
+        color: var(--ink);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .filter-btn.active,
+      .filter-btn:hover {
+        background: var(--ink);
+        color: #ffffff;
+        border-color: var(--ink);
+      }
+
+      .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+      }
+
+      .project-card {
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .project-thumb {
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        background: var(--surface-alt);
+        margin-bottom: 14px;
+      }
+
+      .project-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.45s ease;
+      }
+
+      .project-card:hover .project-thumb img {
+        transform: scale(1.03);
+      }
+
+      .project-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+
+      .project-card h3 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+
+      .project-system {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      .card-link {
+        margin-top: auto;
+        font-size: 0.88rem;
+        font-weight: 500;
+      }
+
+      .empty-notice {
+        padding: 32px;
+        border: 1px dashed var(--line);
+        color: var(--muted);
+      }
+
+      /* B2B partneři & akordeony */
+      .partners-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-bottom: 48px;
+      }
+
+      .partner-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        padding: 24px;
+      }
+
+      .partner-card h3 {
+        font-size: 1.08rem;
+        margin: 8px 0 10px;
+      }
+
+      .partner-card p {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      .partner-out {
+        margin-top: 12px;
+        color: var(--ink) !important;
+        font-size: 0.85rem !important;
+      }
+
+      .accordion-list {
+        border-top: 1px solid var(--line);
+      }
+
+      .accordion-item {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .accordion-item summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 22px 0;
+        cursor: pointer;
+      }
+
+      .accordion-item summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .acc-num {
+        font-family: var(--mono);
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .acc-title {
+        font-size: 1.12rem;
+        font-weight: 600;
+        flex: 1;
+      }
+
+      .acc-tag {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .acc-plus {
+        font-size: 1.3rem;
+        font-weight: 400;
+      }
+
+      .accordion-body {
+        padding: 0 0 26px 42px;
+        max-width: 820px;
+        color: var(--muted);
+      }
+
+      .service-outputs {
+        margin-top: 12px;
+        color: var(--ink);
+      }
+
+      /* O kanceláři */
+      .about-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 44px;
+        align-items: start;
+        margin-bottom: 48px;
+      }
+
+      .lead-p {
+        font-size: 1.15rem;
+        font-weight: 500;
+        margin-bottom: 16px;
+      }
+
+      .about-copy p {
+        margin-bottom: 16px;
+        color: var(--muted);
+      }
+
+      .about-copy .lead-p {
+        color: var(--ink);
+      }
+
+      .editorial-quote-box {
+        background: var(--accent);
+        color: var(--ink);
+        padding: 36px;
+      }
+
+      .quote-eyebrow {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+      }
+
+      .editorial-quote-box blockquote {
+        font-size: 1.45rem;
+        font-weight: 600;
+        line-height: 1.28;
+        margin: 16px 0 20px;
+      }
+
+      .quote-foot {
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+
+      .office-banner {
+        margin-bottom: 48px;
+      }
+
+      .office-banner img {
+        width: 100%;
+        max-height: 440px;
+        object-fit: cover;
+      }
+
+      .leaders-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 28px;
+      }
+
+      .leader-card {
+        border: 1px solid var(--line);
+        padding: 28px;
+      }
+
+      .leader-card h3 {
+        font-size: 1.25rem;
+        margin: 8px 0 10px;
+      }
+
+      .leader-card p {
+        color: var(--muted);
+        font-size: 0.94rem;
+        margin-bottom: 16px;
+      }
+
+      .leader-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+      }
+
+      .leader-links a {
+        color: var(--ink);
+        font-weight: 500;
+        text-decoration: none;
+        border-bottom: 1px solid var(--accent);
+      }
+
+      /* Kariéra */
+      .career-reasons {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        list-style: none;
+        margin-bottom: 40px;
+      }
+
+      .career-reasons li {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        padding: 20px;
+        font-size: 0.92rem;
+      }
+
+      .job-cols {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin: 18px 0;
+      }
+
+      .job-cols h4 {
+        color: var(--ink);
+        font-size: 0.92rem;
+        margin-bottom: 8px;
+      }
+
+      .job-cols ul {
+        padding-left: 18px;
+        font-size: 0.9rem;
+      }
+
+      .job-apply a {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .spontaneous-note {
+        margin-top: 28px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      /* Kontakt */
+      .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+      }
+
+      .contact-block {
+        border-top: 2px solid var(--ink);
+        padding-top: 20px;
+      }
+
+      .contact-block h3 {
+        margin: 10px 0;
+        font-size: 1.15rem;
+      }
+
+      .contact-block p {
+        margin-bottom: 12px;
+        font-size: 0.95rem;
+      }
+
+      .contact-block a {
+        color: var(--ink);
+        text-decoration: none;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .small-muted {
+        color: var(--muted);
+        font-size: 0.85rem !important;
+      }
+
+      /* Patička */
+      .site-footer {
+        background: var(--ink);
+        color: #ffffff;
+        padding: 44px 0;
+      }
+
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 24px;
+      }
+
+      .brand-inverse {
+        color: #ffffff;
+      }
+
+      .footer-nav {
+        display: flex;
+        gap: 24px;
+      }
+
+      .footer-nav a {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 0.88rem;
+      }
+
+      .copyright {
+        font-size: 0.84rem;
+        color: #94a3b8;
+      }
+
+      /* Modální okno */
+      .project-modal {
+        width: min(980px, 94vw);
+        max-height: 90vh;
+        border: none;
+        padding: 0;
+        margin: auto;
+        background: var(--surface);
+        color: var(--ink);
+      }
+
+      .project-modal::backdrop {
+        background: rgba(14, 23, 38, 0.72);
+      }
+
+      .modal-inner {
+        padding: 36px;
+        overflow-y: auto;
+      }
+
+      .modal-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .close-modal {
+        background: none;
+        border: 1px solid var(--line);
+        width: 36px;
+        height: 36px;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+
+      .modal-sub {
+        color: var(--muted);
+        margin-bottom: 20px;
+      }
+
+      .modal-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .media-tab {
+        border: 1px solid var(--line);
+        background: none;
+        padding: 6px 12px;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+
+      .media-tab.active {
+        background: var(--ink);
+        color: #fff;
+      }
+
+      .modal-stage img {
+        width: 100%;
+        max-height: 460px;
+        object-fit: cover;
+      }
+
+      .img-caption {
+        font-size: 0.84rem;
+        color: var(--muted);
+        margin: 8px 0 24px;
+      }
+
+      .modal-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 32px;
+      }
+
+      .tech-card {
+        background: var(--surface-alt);
+        padding: 22px;
+        border: 1px solid var(--line);
+      }
+
+      .tech-card dt {
+        font-family: var(--mono);
+        font-size: 0.74rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-top: 12px;
+      }
+
+      .tech-card dd {
+        font-weight: 500;
+        font-size: 0.92rem;
+      }
+
+      .tech-desc h4 {
+        margin: 14px 0 6px;
+      }
+
+      .tech-desc p {
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      .modal-related {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+      }
+
+      .related-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .related-chip {
+        border: 1px solid var(--line);
+        background: var(--surface-alt);
+        padding: 8px 14px;
+        cursor: pointer;
+        font-size: 0.86rem;
+      }
+
+      @media (max-width: 960px) {
+        .projects-grid,
+        .partners-grid,
+        .about-grid,
+        .leaders-grid,
+        .career-reasons,
+        .job-cols,
+        .contact-grid,
+        .modal-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .metrics-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .metric-item {
+          border-right: none;
+          border-bottom: 1px solid var(--line);
+          padding-left: 0;
+        }
+
+        .section-head {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .main-nav {
+          display: none;
+          position: absolute;
+          top: 76px;
+          left: 0;
+          right: 0;
+          background: #fff;
+          flex-direction: column;
+          padding: 20px 4vw;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .main-nav.open {
+          display: flex;
+        }
+
+        .mobile-menu-btn {
+          display: block;
+        }
+      }
+    </style>
+  </body>
+</html>

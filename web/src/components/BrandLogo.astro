@@ -1,0 +1,102 @@
+---
+interface Props {
+  href?: string
+  inverse?: boolean
+}
+
+const { href, inverse = false } = Astro.props
+const Tag = href ? 'a' : 'div'
+---
+
+<Tag
+  href={href}
+  class:list={['brand', { inverse }]}
+  aria-label={href ? 'První statická s.r.o. — domů' : undefined}
+>
+  <svg
+    class="brand-mark"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="110 280 455 320"
+    aria-hidden="true"
+  >
+    <path
+      d="M 530 432 L 492 433 L 469 546 L 466 550 L 181 550 L 180 546 L 196 506 L 155 507 L 121 587 L 501 587 Z M 295 413 L 531 413 L 546 309 L 383 309 L 352 341 L 506 341 L 508 346 L 502 379 L 500 381 L 326 381 Z M 352 309 L 245 309 L 127 414 L 196 414 L 197 417 L 183 450 L 219 450 L 244 386 L 210 386 L 208 384 L 256 342 L 320 341 Z"
+      fill="currentColor"
+      fill-rule="evenodd"
+    />
+    <path
+      d="M 162 496 L 403 496 L 411 459 L 178 459 Z"
+      fill="#F5B800"
+      fill-rule="evenodd"
+    />
+  </svg>
+
+  <span class="brand-divider" aria-hidden="true"></span>
+
+  <span class="brand-text">
+    <span class="brand-line">PRVNÍ</span>
+    <span class="brand-line">STATICKÁ <small>s.r.o.</small></span>
+  </span>
+</Tag>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: #082b53;
+  }
+
+  .brand.inverse {
+    color: #ffffff;
+  }
+
+  .brand-mark {
+    height: 40px;
+    width: auto;
+    display: block;
+    transform-origin: center;
+  }
+
+  .brand:hover .brand-mark {
+    animation: logoWiggle 0.6s ease-in-out;
+  }
+
+  @keyframes logoWiggle {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    55% { transform: rotate(9deg); }
+    80% { transform: rotate(-4deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  .brand-divider {
+    width: 2px;
+    height: 42px;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .brand-line {
+    font-weight: 700;
+    font-size: 1.02rem;
+    line-height: 1.08;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .brand-line small {
+    font-weight: 400;
+    font-size: 0.84rem;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    margin-left: 2px;
+  }
+</style>

@@ -1,0 +1,43 @@
+name: Sestavení a nahrání webu na Web4ce
+
+on:
+  push:
+    branches:
+      - main
+  repository_dispatch:
+    types:
+      - sanity-publish
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Stažení zdrojového kódu
+        uses: actions/checkout@v4
+
+      - name: Nastavení Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalace balíčků a sestavení webu (Astro)
+        working-directory: ./web
+        env:
+          PUBLIC_SANITY_PROJECT_ID: ${{ secrets.PUBLIC_SANITY_PROJECT_ID }}
+          PUBLIC_SANITY_DATASET: ${{ secrets.PUBLIC_SANITY_DATASET }}
+        run: |
+          npm install
+          npm run build
+
+      - name: Nahrání souborů přes FTPS na Web4ce
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          local-dir: ./web/dist/
+          server-dir: /public_html/novy/
