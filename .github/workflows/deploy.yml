@@ -9,6 +9,10 @@ on:
       - sanity-publish
   workflow_dispatch:
 
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -31,13 +35,14 @@ jobs:
           npm install
           npm run build
 
-      - name: Nahrání souborů přes FTPS na Web4ce
+      - name: Nahrání souborů přes FTP na Web4ce
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: loose
+          protocol: ftp
+          port: 21
+          timeout: 180000
           local-dir: ./web/dist/
           server-dir: /public_html/novy/
