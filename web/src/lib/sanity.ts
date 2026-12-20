@@ -14,6 +14,69 @@ export function urlFor(source: any) {
   return builder.image(source)
 }
 
+export const categoryLabels: Record<string, string> = {
+  'obytne': 'Obytné stavby',
+  'obcanske': 'Občanské stavby',
+  'obchodni-prumyslove': 'Obchodní a průmyslové stavby',
+  'rekonstrukce-pamatky': 'Rekonstrukce a památky',
+  'ostatni': 'Ostatní',
+}
+
+export const statusLabels: Record<string, string> = {
+  'completed': 'Dokončeno',
+  'in-progress': 'V realizaci',
+  'design': 'Projekt / Studie',
+}
+
+export function formatProject(p: any) {
+  // Podpora nového pole categories (více kategorií) i původního pole category
+  const rawCategories: string[] =
+    Array.isArray(p.categories) && p.categories.length > 0
+      ? p.categories
+      : p.category
+        ? [p.category]
+        : []
+
+  const categoryNames = rawCategories.map((c) => categoryLabels[c] || c)
+
+  const mainImageUrl = p.mainImage
+    ? urlFor(p.mainImage).width(1600).auto('format').quality(86).url()
+    : 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1600&q=80'
+
+  const mainImageThumbUrl = p.mainImage
+    ? urlFor(p.mainImage).width(960).auto('format').quality(84).url()
+    : 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=960&q=80'
+
+  const galleryUrls = (p.gallery || []).map((img: any) => ({
+    url: urlFor(img).width(1800).auto('format').quality(88).url(),
+    thumbUrl: urlFor(img).width(1100).auto('format').quality(84).url(),
+    caption: img.caption || '',
+    alt: img.alt || p.title || 'Fotografie realizace',
+  }))
+
+  const drawingUrls = (p.drawings || []).map((img: any) => ({
+    url: urlFor(img).width(1800).auto('format').quality(92).url(),
+    thumbUrl: urlFor(img).width(1100).auto('format').quality(90).url(),
+    caption: img.caption || 'Konstrukční schéma / výkres',
+    alt: img.caption || `Konstrukční výkres — ${p.title || ''}`,
+  }))
+
+  return {
+    ...p,
+    slug: p.slug || p._id,
+    categories: rawCategories,
+    categoryNames,
+    categoryLabel: categoryNames.length > 0 ? categoryNames.join(' • ') : 'Projekt',
+    statusLabel: statusLabels[p.status] || 'Dokončeno',
+    mainImageUrl,
+    mainImageThumbUrl,
+    mainImageCaption: p.mainImage?.caption || '',
+    mainImageAlt: p.mainImage?.alt || p.title || 'Fotografie stavby',
+    galleryUrls,
+    drawingUrls,
+  }
+}
+
 export async function getSiteData() {
   const query = `{
     "settings": *[_type == "siteSettings" && _id == "siteSettings"][0],
@@ -22,6 +85,7 @@ export async function getSiteData() {
       "title": title.cs,
       "slug": slug.current,
       category,
+      categories,
       location,
       year,
       status,
@@ -42,9 +106,13 @@ export async function getSiteData() {
       relatedProjects[]->{
         _id,
         "title": title.cs,
+        "slug": slug.current,
         location,
         year,
-        category
+        category,
+        categories,
+        "structuralSystem": structuralSystem.cs,
+        mainImage
       }
     },
     "partners": *[_type == "partnerGroup"] | order(order asc) {

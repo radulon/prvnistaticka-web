@@ -1,5 +1,13 @@
 import { defineField, defineType } from 'sanity'
 
+const categoryOptions = [
+  { title: 'Obytné stavby', value: 'obytne' },
+  { title: 'Občanské stavby', value: 'obcanske' },
+  { title: 'Obchodní a průmyslové stavby', value: 'obchodni-prumyslove' },
+  { title: 'Rekonstrukce a památky', value: 'rekonstrukce-pamatky' },
+  { title: 'Ostatní', value: 'ostatni' },
+]
+
 export const projectSchema = defineType({
   name: 'project',
   title: 'Projekty (Reference)',
@@ -27,21 +35,35 @@ export const projectSchema = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'categories',
+      title: 'Kategorie stavby (lze vybrat více)',
+      type: 'array',
+      group: 'basic',
+      of: [{ type: 'string' }],
+      options: {
+        list: categoryOptions,
+        layout: 'grid',
+      },
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const doc = context.document as { category?: string } | undefined
+          if ((Array.isArray(value) && value.length > 0) || doc?.category) {
+            return true
+          }
+          return 'Vyberte alespoň jednu kategorii stavby.'
+        }),
+    }),
+    defineField({
       name: 'category',
-      title: 'Účel stavby (hlavní filtr)',
+      title: 'Původní hlavní kategorie (starší záznam)',
+      description: 'Zobrazuje se jen u dříve vložených staveb. Nově zaškrtávejte pole „Kategorie stavby“ výše.',
       type: 'string',
       group: 'basic',
       options: {
-        list: [
-          { title: 'Obytné stavby', value: 'obytne' },
-          { title: 'Občanské stavby', value: 'obcanske' },
-          { title: 'Obchodní a průmyslové stavby', value: 'obchodni-prumyslove' },
-          { title: 'Rekonstrukce a památky', value: 'rekonstrukce-pamatky' },
-          { title: 'Ostatní', value: 'ostatni' },
-        ],
+        list: categoryOptions,
         layout: 'radio',
       },
-      validation: (Rule) => Rule.required(),
+      hidden: ({ document }) => !document?.category,
     }),
     defineField({
       name: 'location',

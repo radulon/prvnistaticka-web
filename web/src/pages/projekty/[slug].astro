@@ -1,0 +1,328 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { getSiteData, formatProject } from '../../lib/sanity'
+
+export async function getStaticPaths() {
+  const data = await getSiteData()
+  const settings = data.settings || {}
+  const allProjects = (data.projects || []).map(formatProject)
+
+  return allProjects.map((project: any) => ({
+    params: { slug: project.slug },
+    props: { project, allProjects, settings },
+  }))
+}
+
+const { project, allProjects, settings } = Astro.props
+
+// Sestavení všech médií pro celoobrazovkovou galerii (hlavní foto + fotogalerie + výkresy)
+const lightboxItems = [
+  {
+    url: project.mainImageUrl,
+    caption: project.mainImageCaption || project.title,
+    alt: project.mainImageAlt,
+  },
+  ...project.galleryUrls.map((g: any) => ({
+    url: g.url,
+    caption: g.caption || project.title,
+    alt: g.alt,
+  })),
+  ...project.drawingUrls.map((d: any) => ({
+    url: d.url,
+    caption: d.caption || 'Konstrukční schéma / výkres',
+    alt: d.alt,
+  })),
+]
+
+// Technické parametry
+const specs: [string, string][] = []
+if (project.structuralSystem) specs.push(['Konstrukční systém', project.structuralSystem])
+if (project.architect) specs.push(['Architekt / GP', project.architect])
+if (project.investor) specs.push(['Investor', project.investor])
+if (project.documentationStage) specs.push(['Stupeň dokumentace', project.documentationStage])
+if (project.software?.length) specs.push(['Software (3D / BIM)', project.software.join(', ')])
+if (project.standards) specs.push(['Normy', project.standards])
+
+// Textové sekce článku
+const narrativeBlocks: { heading: string; text: string }[] = []
+if (project.ourRole) narrativeBlocks.push({ heading: 'Naše role a rozsah účasti', text: project.ourRole })
+if (project.assignment) narrativeBlocks.push({ heading: 'Zadání a kontext stavby', text: project.assignment })
+if (project.solution) narrativeBlocks.push({ heading: 'Konstrukční a statické řešení', text: project.solution })
+if (project.challenge) narrativeBlocks.push({ heading: 'Technická výzva projektu', text: project.challenge })
+
+// Podobné projekty: nejdříve ručně vybrané ze Sanity, případně automaticky doplněné ze stejné kategorie (max. 3)
+const relatedMap = new Map<string, any>()
+if (Array.isArray(project.relatedProjects)) {
+  for (const rel of project.relatedProjects) {
+    if (!rel || rel._id === project._id) continue
+    const full = allProjects.find((item: any) => item._id === rel._id) || formatProject(rel)
+    relatedMap.set(full._id, full)
+  }
+}
+
+if (relatedMap.size < 3) {
+  const sameCategory = allProjects.filter(
+    (item: any) =>
+      item._id !== project._id &&
+      !relatedMap.has(item._id) &&
+      item.categories.some((cat: string) => project.categories.includes(cat))
+  )
+  for (const item of sameCategory) {
+    if (relatedMap.size >= 3) break
+    relatedMap.set(item._id, item)
+  }
+}
+
+if (relatedMap.size < 3) {
+  const others = allProjects.filter((item: any) => item._id !== project._id && !relatedMap.has(item._id))
+  for (const item of others) {
+    if (relatedMap.size >= 3) break
+    relatedMap.set(item._id, item)
+  }
+}
+
+const relatedList = Array.from(relatedMap.values()).slice(0, 3)
+const drawingsOffset = 1 + project.galleryUrls.length
+---
+
+<Layout
+  title={project.title}
+  description={`${project.title} (${project.location}, ${project.year}) — ${project.structuralSystem || 'Statické řešení stavby'}`}
+  settings={settings}
+  activeNav="projekty"
+>
+  <article class="page-section">
+    <div class="container">
+      <a href="/#projekty" class="back-link">← Zpět na všechny projekty</a>
+
+      <header class="article-header">
+        <div class="article-tags">
+          {project.categoryNames.map((catName: string) => (
+            <span class="category-pill">{catName}</span>
+          ))}
+          <span class="status-pill">{project.statusLabel}</span>
+        </div>
+        <h1>{project.title}</h1>
+        <p class="article-meta-line">{project.location} • {project.year}</p>
+      </header>
+
+      <!-- Hlavní fotografie (kliknutím otevře galerii) -->
+      <figure class="article-hero-figure">
+        <button
+          type="button"
+          class="media-trigger"
+          data-lightbox-index="0"
+          aria-label="Otevřít hlavní fotografii v galerii"
+        >
+          <img src={project.mainImageUrl} alt={project.mainImageAlt} />
+          <span class="zoom-hint">Otevřít galerii ({lightboxItems.length})</span>
+        </button>
+        {project.mainImageCaption && <figcaption class="media-caption">{project.mainImageCaption}</figcaption>}
+      </figure>
+
+      <!-- Technická vizitka + text článku -->
+      <div class="article-body-grid">
+        <aside class="tech-card">
+          <h2>Technické parametry</h2>
+          <dl class="spec-list">
+            {specs.map(([label, value]) => (
+              <div class="spec-row">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+
+        <div class="article-narrative">
+          {narrativeBlocks.map((block) => (
+            <section class="narrative-block">
+              <h2>{block.heading}</h2>
+              <p>{block.text}</p>
+            </section>
+          ))}
+        </div>
+      </div>
+
+      <!-- Fotogalerie realizace -->
+      {project.galleryUrls.length > 0 && (
+        <section class="article-media-section">
+          <h2>Fotogalerie</h2>
+          <div class="article-gallery-grid">
+            {project.galleryUrls.map((img: any, idx: number) => (
+              <figure>
+                <button
+                  type="button"
+                  class="media-trigger"
+                  data-lightbox-index={idx + 1}
+                  aria-label={`Otevřít fotografii ${idx + 2} v galerii`}
+                >
+                  <img src={img.thumbUrl} alt={img.alt} loading="lazy" />
+                  <span class="zoom-hint">Zvětšit</span>
+                </button>
+                {img.caption && <figcaption class="media-caption">{img.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- Konstrukční schémata a výkresy -->
+      {project.drawingUrls.length > 0 && (
+        <section class="article-media-section">
+          <h2>Konstrukční schémata a výkresy</h2>
+          <div class="article-drawings-grid">
+            {project.drawingUrls.map((drawing: any, idx: number) => (
+              <figure>
+                <button
+                  type="button"
+                  class="media-trigger"
+                  data-lightbox-index={drawingsOffset + idx}
+                  aria-label={`Otevřít výkres ${idx + 1} v galerii`}
+                >
+                  <img src={drawing.thumbUrl} alt={drawing.alt} loading="lazy" />
+                  <span class="zoom-hint">Zvětšit</span>
+                </button>
+                {drawing.caption && <figcaption class="media-caption">{drawing.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- Další podobné projekty -->
+      {relatedList.length > 0 && (
+        <section class="related-section">
+          <h2>Další podobné projekty</h2>
+          <div class="projects-grid">
+            {relatedList.map((rel: any) => (
+              <a href={`/projekty/${rel.slug}/`} class="project-card">
+                <div class="project-thumb">
+                  <img src={rel.mainImageThumbUrl} alt={rel.mainImageAlt} loading="lazy" />
+                </div>
+                <div class="project-meta">
+                  <span class="mono-tag">{rel.categoryLabel}</span>
+                  <span class="mono-tag">{rel.location} • {rel.year}</span>
+                </div>
+                <h3>{rel.title}</h3>
+                {rel.structuralSystem && <p class="project-system">{rel.structuralSystem}</p>}
+                <span class="card-link">Detail projektu →</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </article>
+
+  <!-- Celoobrazovková galerie (Lightbox) -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Fotogalerie projektu">
+    <div class="lightbox-top">
+      <span id="lightboxCounter" class="lightbox-counter">1 / {lightboxItems.length}</span>
+      <button type="button" id="lightboxClose" class="lightbox-close" aria-label="Zavřít galerii">✕</button>
+    </div>
+
+    <div class="lightbox-stage" id="lightboxStage">
+      {lightboxItems.length > 1 && (
+        <button type="button" id="lightboxPrev" class="lightbox-arrow lightbox-prev" aria-label="Předchozí obrázek">
+          ‹
+        </button>
+      )}
+
+      <img id="lightboxImg" src="" alt="" />
+
+      {lightboxItems.length > 1 && (
+        <button type="button" id="lightboxNext" class="lightbox-arrow lightbox-next" aria-label="Další obrázek">
+          ›
+        </button>
+      )}
+    </div>
+
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </div>
+
+  <script type="application/json" id="lightbox-data" set:html={JSON.stringify(lightboxItems)} />
+
+  <script>
+    const mediaItems = JSON.parse(document.getElementById('lightbox-data')?.textContent || '[]')
+    const lightbox = document.getElementById('lightbox')
+    const lbImg = document.getElementById('lightboxImg') as HTMLImageElement | null
+    const lbCaption = document.getElementById('lightboxCaption')
+    const lbCounter = document.getElementById('lightboxCounter')
+    const lbClose = document.getElementById('lightboxClose')
+    const lbPrev = document.getElementById('lightboxPrev')
+    const lbNext = document.getElementById('lightboxNext')
+    const lbStage = document.getElementById('lightboxStage')
+
+    let currentIndex = 0
+    let touchStartX = 0
+
+    function renderSlide() {
+      const item = mediaItems[currentIndex]
+      if (!item || !lbImg) return
+      lbImg.src = item.url
+      lbImg.alt = item.alt || ''
+      if (lbCaption) lbCaption.textContent = item.caption || ''
+      if (lbCounter) lbCounter.textContent = `${currentIndex + 1} / ${mediaItems.length}`
+    }
+
+    function openLightbox(index: number) {
+      if (!lightbox || mediaItems.length === 0) return
+      currentIndex = Math.max(0, Math.min(index, mediaItems.length - 1))
+      renderSlide()
+      lightbox.classList.add('open')
+      document.body.style.overflow = 'hidden'
+    }
+
+    function closeLightbox() {
+      if (!lightbox) return
+      lightbox.classList.remove('open')
+      document.body.style.overflow = ''
+    }
+
+    function showPrev() {
+      currentIndex = (currentIndex - 1 + mediaItems.length) % mediaItems.length
+      renderSlide()
+    }
+
+    function showNext() {
+      currentIndex = (currentIndex + 1) % mediaItems.length
+      renderSlide()
+    }
+
+    document.querySelectorAll('[data-lightbox-index]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-lightbox-index'))
+        openLightbox(idx)
+      })
+    })
+
+    lbClose?.addEventListener('click', closeLightbox)
+    lbPrev?.addEventListener('click', showPrev)
+    lbNext?.addEventListener('click', showNext)
+
+    lbStage?.addEventListener('click', (e) => {
+      if (e.target === lbStage) closeLightbox()
+    })
+
+    // Listování šipkami na klávesnici a zavření Esc
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox?.classList.contains('open')) return
+      if (e.key === 'Escape') closeLightbox()
+      if (e.key === 'ArrowLeft' && mediaItems.length > 1) showPrev()
+      if (e.key === 'ArrowRight' && mediaItems.length > 1) showNext()
+    })
+
+    // Přejetí prstem na mobilu
+    lbStage?.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX
+    })
+
+    lbStage?.addEventListener('touchend', (e) => {
+      if (mediaItems.length <= 1) return
+      const diff = e.changedTouches[0].screenX - touchStartX
+      if (diff > 50) showPrev()
+      if (diff < -50) showNext()
+    })
+  </script>
+</Layout>

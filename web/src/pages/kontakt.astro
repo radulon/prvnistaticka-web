@@ -1,0 +1,97 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { getSiteData } from '../lib/sanity'
+
+const data = await getSiteData()
+const settings = data.settings || {}
+
+const leaders = data.leaders?.length
+  ? data.leaders
+  : [
+      {
+        fullName: 'Ing. Pavel Přikryl',
+        authorization: 'Autorizovaný inženýr ČKAIT — statika a dynamika staveb',
+        specialization: 'Jednatel společnosti. Komplexní statické řešení pozemních staveb, monolitické a prefabrikované konstrukce, koordinace velkých projektů.',
+        email: 'prikryl@prvnistaticka.cz',
+        phone: '+420 603 000 000',
+      },
+      {
+        fullName: 'Ing. Radek Šťastný, Ph.D.',
+        authorization: 'Autorizovaný inženýr ČKAIT — statika a dynamika staveb',
+        specialization: 'Jednatel společnosti. Rekonstrukce a památkově chráněné objekty, železobetonové, zděné a dřevěné konstrukce, dynamika staveb.',
+        email: 'stastny@prvnistaticka.cz',
+        phone: '+420 603 000 000',
+      },
+    ]
+---
+
+<Layout
+  title="Kontakt"
+  description="Přímé spojení na projekční kancelář První statická s.r.o. v Praze 4 – Nuslích."
+  settings={settings}
+  activeNav="kontakt"
+>
+  <section class="page-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h1>Přímé spojení na kancelář</h1>
+        </div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-block">
+          <span class="mono-tag">SÍDLO KANCELÁŘE</span>
+          <h3>{settings.companyName || 'První statická s.r.o.'}</h3>
+          <p>
+            {settings.street || 'Boleslavova 27/36'}<br />
+            {settings.cityZip || '140 00 Praha 4 – Nusle'}
+          </p>
+          {settings.mapUrl && (
+            <a href={settings.mapUrl} target="_blank" rel="noopener noreferrer" class="inline-cta">
+              Zobrazit na mapě →
+            </a>
+          )}
+        </div>
+
+        <div class="contact-block">
+          <span class="mono-tag">PŘÍMÉ KONTAKTY</span>
+          <p>
+            <strong>E-mail:</strong>{' '}
+            <a href={`mailto:${settings.generalEmail || 'info@prvnistaticka.cz'}`}>
+              {settings.generalEmail || 'info@prvnistaticka.cz'}
+            </a>
+          </p>
+          {settings.generalPhone && (
+            <p>
+              <strong>Telefon:</strong>{' '}
+              <a href={`tel:${settings.generalPhone.replace(/\s+/g, '')}`}>{settings.generalPhone}</a>
+            </p>
+          )}
+          {leaders.map((l: any) => (
+            <p class="contact-person">
+              {l.fullName}: <a href={`mailto:${l.email}`}>{l.email}</a>
+            </p>
+          ))}
+        </div>
+
+        <div class="contact-block">
+          <span class="mono-tag">FAKTURAČNÍ A REGISTRAČNÍ ÚDAJE</span>
+          <p>
+            <strong>IČO:</strong> {settings.ico || '27904164'}<br />
+            <strong>DIČ:</strong> {settings.dic || 'CZ27904164'}
+            {settings.dataBoxId && (
+              <>
+                <br />
+                <strong>Datová schránka:</strong> {settings.dataBoxId}
+              </>
+            )}
+          </p>
+          <p class="small-muted">
+            {settings.courtRegistration || 'Městský soud v Praze, oddíl C, vložka 126541'}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,102 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { getSiteData } from '../lib/sanity'
+
+const data = await getSiteData()
+const settings = data.settings || {}
+const jobs = data.jobs || []
+
+const careerReasons = settings.careerReasons?.length
+  ? settings.careerReasons
+  : [
+      'Práce na rozsáhlých bytových, občanských i památkově chráněných stavbách od studie po realizaci.',
+      'Přímá spolupráce se zkušenými autorizovanými statiky a předními architektonickými ateliéry.',
+      'Moderní 3D a BIM prostředí (SCIA Engineer, Allplan, IDEA StatiCa, FINE) bez zbytečné byrokracie.',
+    ]
+---
+
+<Layout
+  title="Kariéra"
+  description="Rozšiřujeme tým statiků v Praze 4. Hledáme kolegy se zájmem o konstrukční práci a moderní 3D/BIM výpočty."
+  settings={settings}
+  activeNav="kariera"
+>
+  <section class="page-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h1>Rozšiřujeme tým v Praze 4</h1>
+        </div>
+        <p class="section-intro">
+          Hledáme kolegy se zájmem o poctivou konstrukční práci, moderní 3D výpočty a spolupráci na významných stavbách.
+        </p>
+      </div>
+
+      <ul class="career-reasons">
+        {careerReasons.map((reason: string) => (
+          <li>{reason}</li>
+        ))}
+      </ul>
+
+      {jobs.length > 0 && (
+        <div class="accordion-list">
+          {jobs.map((job: any) => (
+            <details class="accordion-item">
+              <summary>
+                <span class="acc-num">{job.number}</span>
+                <span class="acc-title">{job.title}</span>
+                {job.employmentType && <span class="acc-tag">{job.employmentType}</span>}
+                <span class="acc-plus">+</span>
+              </summary>
+              <div class="accordion-body">
+                {job.summary && <p>{job.summary}</p>}
+                <div class="job-cols">
+                  {job.responsibilities?.length > 0 && (
+                    <div>
+                      <h4>Náplň práce</h4>
+                      <ul>
+                        {job.responsibilities.map((item: string) => <li>{item}</li>)}
+                      </ul>
+                    </div>
+                  )}
+                  {job.requirements?.length > 0 && (
+                    <div>
+                      <h4>Co očekáváme</h4>
+                      <ul>
+                        {job.requirements.map((item: string) => <li>{item}</li>)}
+                      </ul>
+                    </div>
+                  )}
+                  {job.offer?.length > 0 && (
+                    <div>
+                      <h4>Co nabízíme</h4>
+                      <ul>
+                        {job.offer.map((item: string) => <li>{item}</li>)}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+                <p class="job-apply">
+                  Zaujala vás tato pozice? Pošlete nám krátké představení na{' '}
+                  <a
+                    href={`mailto:${job.applicationEmail || 'info@prvnistaticka.cz'}?subject=${encodeURIComponent(
+                      job.emailSubject || `Kariéra — ${job.title}`
+                    )}`}
+                  >
+                    {job.applicationEmail || 'info@prvnistaticka.cz'}
+                  </a>
+                  .
+                </p>
+              </div>
+            </details>
+          ))}
+        </div>
+      )}
+
+      <p class="spontaneous-note">
+        {settings.spontaneousApplicationText?.cs ||
+          'Nenašli jste právě vypsanou roli přesně pro vás? Ozvěte se nám napřímo na info@prvnistaticka.cz — rádi se potkáme nad vaším portfoliem.'}
+      </p>
+    </div>
+  </section>
+</Layout>
