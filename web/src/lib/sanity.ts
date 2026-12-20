@@ -29,13 +29,7 @@ export const statusLabels: Record<string, string> = {
 }
 
 export function formatProject(p: any) {
-  // Podpora nového pole categories (více kategorií) i původního pole category
-  const rawCategories: string[] =
-    Array.isArray(p.categories) && p.categories.length > 0
-      ? p.categories
-      : p.category
-        ? [p.category]
-        : []
+  const rawCategories: string[] = Array.isArray(p.categories) ? p.categories : []
 
   const categoryNames = rawCategories.map((c) => categoryLabels[c] || c)
 
@@ -84,7 +78,6 @@ export async function getSiteData() {
       _id,
       "title": title.cs,
       "slug": slug.current,
-      category,
       categories,
       location,
       year,
@@ -109,7 +102,6 @@ export async function getSiteData() {
         "slug": slug.current,
         location,
         year,
-        category,
         categories,
         "structuralSystem": structuralSystem.cs,
         mainImage

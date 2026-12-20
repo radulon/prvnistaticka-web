@@ -45,25 +45,7 @@ export const projectSchema = defineType({
         layout: 'grid',
       },
       validation: (Rule) =>
-        Rule.custom((value, context) => {
-          const doc = context.document as { category?: string } | undefined
-          if ((Array.isArray(value) && value.length > 0) || doc?.category) {
-            return true
-          }
-          return 'Vyberte alespoň jednu kategorii stavby.'
-        }),
-    }),
-    defineField({
-      name: 'category',
-      title: 'Původní hlavní kategorie (starší záznam)',
-      description: 'Zobrazuje se jen u dříve vložených staveb. Nově zaškrtávejte pole „Kategorie stavby“ výše.',
-      type: 'string',
-      group: 'basic',
-      options: {
-        list: categoryOptions,
-        layout: 'radio',
-      },
-      hidden: ({ document }) => !document?.category,
+        Rule.required().min(1).error('Vyberte alespoň jednu kategorii stavby.'),
     }),
     defineField({
       name: 'location',
